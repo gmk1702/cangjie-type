@@ -10,7 +10,7 @@ GitHub Actions 工作流程 [`.github/workflows/pages.yml`](.github/workflows/pa
 
 帳號登入名稱是 `gmk1702`（`github.com/Michael-Koon/cangjie-type` 會轉到這個倉庫）。公開後的專案網址是 <https://gmk1702.github.io/cangjie-type/>。`michael-koon.github.io` 不會出現，因為 GitHub 使用者名稱已不是 Michael-Koon。
 
-倉庫若仍是私人的，免費方案不能開 Pages。要上線請到 Settings → General → Danger zone，把可見性改成 Public，然後到 Settings → Pages，Source 選 GitHub Actions。改成公開之後，推上上面兩個分支的工作流程會把站發出去。
+工作流程會自己建立 Pages，來源是 GitHub Actions。倉庫若仍是私人的，免費方案不能開 Pages，部署會失敗。要上線請到 Settings → General → Danger zone，把可見性改成 Public，不要改其他設定。改成公開之後，到 Actions 重跑「Deploy GitHub Pages」，或再推一次上面兩個分支。
 
 請把系統輸入法留在英文，讓按鍵直接送出英文字母。這個頁面自己接收按鍵，對照內建碼表組字，不會呼叫作業系統的中文輸入法。
 
