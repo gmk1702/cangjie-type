@@ -4,7 +4,13 @@
 
 ## 打開
 
-用瀏覽器直接打開 [index.html](index.html)。`ids.js` 要放在同一層，頁面才畫得出字的結構圖；打字本身不依賴它。不需要安裝。
+用瀏覽器直接打開 [index.html](index.html)，或打開 GitHub Pages 上的首頁。`ids.js` 要放在同一層，頁面才畫得出字的結構圖；打字本身不依賴它。不需要安裝。
+
+GitHub Actions 工作流程 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 把這個資料夾原樣發佈：`index.html` 是首頁，`ids.js` 在旁邊。推上 `main` 會更新正式站；合併前，目前的預覽分支也會發佈同一套檔案。
+
+帳號登入名稱是 `gmk1702`（`github.com/Michael-Koon/cangjie-type` 會轉到這個倉庫）。公開後的專案網址是 <https://gmk1702.github.io/cangjie-type/>。`michael-koon.github.io` 不會出現，因為 GitHub 使用者名稱已不是 Michael-Koon。
+
+倉庫若仍是私人的，免費方案不能開 Pages。要上線請到 Settings → General → Danger zone，把可見性改成 Public，然後到 Settings → Pages，Source 選 GitHub Actions。改成公開之後，推上上面兩個分支的工作流程會把站發出去。
 
 請把系統輸入法留在英文，讓按鍵直接送出英文字母。這個頁面自己接收按鍵，對照內建碼表組字，不會呼叫作業系統的中文輸入法。
 

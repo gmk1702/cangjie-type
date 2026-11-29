@@ -2,6 +2,20 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>
+/* Resolve ids.js from this page's directory, including a project-site URL
+   with no trailing slash such as /cangjie-type. */
+(function () {
+  var url = new URL(location.href);
+  var path = url.pathname;
+  if (/\.html?$/i.test(path)) url.pathname = path.slice(0, path.lastIndexOf("/") + 1);
+  else if (!path.endsWith("/")) {
+    var leaf = path.slice(path.lastIndexOf("/") + 1);
+    if (leaf.indexOf(".") === -1) url.pathname = path + "/";
+  }
+  document.write('<base href="' + url.href.replace(/"/g, "%22") + '">');
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>倉頡練習</title>
