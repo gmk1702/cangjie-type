@@ -6467,6 +6467,13 @@ function flashBad(letter) {
   }, 180);
 }
 
+function failAttempt(letter) {
+  resetProgress();
+  state.notice = "打錯了，從第一個字重來";
+  render();
+  flashBad(letter || "");
+}
+
 function commit(ch, code, matches, nkeys, remember) {
   state.fresh = state.index;
   state.history.push({ nkeys });
@@ -6489,30 +6496,23 @@ function onLetter(letter) {
     return;
   }
   if (PUNCT[ch]) {
-    state.wrong += 1;
-    flashBad(letter);
-    render();
+    failAttempt(letter);
     return;
   }
   const codes = expectedCodes(ch);
   const next = state.buffer + letter;
   if (!codes.some((code) => code.startsWith(next))) {
-    state.wrong += 1;
-    flashBad(letter);
-    render();
+    failAttempt(letter);
     return;
   }
+  state.notice = "";
   state.lastLookup = null;
   state.buffer = next;
   state.correct += 1;
   if (codes.includes(next)) {
     const matches = lookup(next);
     if (!matches.includes(ch)) {
-      state.buffer = next.slice(0, -1);
-      state.correct -= 1;
-      state.wrong += 1;
-      flashBad(letter);
-      render();
+      failAttempt(letter);
       return;
     }
     commit(ch, next, matches, next.length);
@@ -6528,11 +6528,10 @@ function onDirect(key) {
   state.fresh = -1;
   const accepted = PUNCT[ch] && PUNCT[ch].includes(key);
   if (!accepted) {
-    state.wrong += 1;
-    flashBad("");
-    render();
+    failAttempt("");
     return;
   }
+  state.notice = "";
   state.correct += 1;
   commit(ch, ch, [ch], 1, false);
   render();
