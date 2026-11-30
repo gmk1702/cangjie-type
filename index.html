@@ -6468,8 +6468,9 @@ function flashBad(letter) {
 }
 
 function failAttempt(letter) {
-  resetProgress();
-  state.notice = "打錯了，從第一個字重來";
+  state.buffer = "";
+  state.wrong += 1;
+  state.notice = "打錯了，從這個字重來";
   render();
   flashBad(letter || "");
 }
@@ -6512,6 +6513,7 @@ function onLetter(letter) {
   if (codes.includes(next)) {
     const matches = lookup(next);
     if (!matches.includes(ch)) {
+      state.correct = Math.max(0, state.correct - 1);
       failAttempt(letter);
       return;
     }
