@@ -6,9 +6,7 @@
 
 用瀏覽器直接打開 [index.html](index.html)，或打開 GitHub Pages 上的首頁。`ids.js` 要放在同一層，頁面才畫得出字的結構圖；打字本身不依賴它。不需要安裝。
 
-GitHub Actions 工作流程 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 把這個資料夾原樣發佈：`index.html` 是首頁，`ids.js` 在同一層，沒有寫死的專案子路徑。推上 `main` 會更新正式站；合併前，目前的預覽分支也會發佈同一套檔案。
-
-使用者站的網址是 <https://gmk1702.github.io/>（以及 <https://gmk1702.github.io/index.html>）。那必須把倉庫改名為 `gmk1702.github.io`。Pages 已設成用 GitHub Actions 建置。改名這一步的 API 回了 403，要在網頁上做：打開 <https://github.com/gmk1702/cangjie-type/settings>，在 General 最上方的 Repository name 改成 `gmk1702.github.io`，按 Rename。不要改可見性或其他設定。舊網址會轉到新倉庫。改名之後到 Actions 重跑「Deploy GitHub Pages」。
+首頁由 `main` 分支的根目錄發佈，不用 GitHub Actions。`index.html` 是首頁，`ids.js` 在同一層。倉庫名稱是 `gmk1702.github.io`，所以站址是 <https://gmk1702.github.io/>，同一頁也在 <https://gmk1702.github.io/index.html>。Pages 的來源要選 Deploy from a branch、分支 `main`、資料夾 `/ (root)`。
 
 請把系統輸入法留在英文，讓按鍵直接送出英文字母。這個頁面自己接收按鍵，對照內建碼表組字，不會呼叫作業系統的中文輸入法。
 
