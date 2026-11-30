@@ -2,6 +2,20 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>
+/* Resolve ids.js from this page's directory, including a project-site URL
+   with no trailing slash such as /cangjie-type. */
+(function () {
+  var url = new URL(location.href);
+  var path = url.pathname;
+  if (/\.html?$/i.test(path)) url.pathname = path.slice(0, path.lastIndexOf("/") + 1);
+  else if (!path.endsWith("/")) {
+    var leaf = path.slice(path.lastIndexOf("/") + 1);
+    if (leaf.indexOf(".") === -1) url.pathname = path + "/";
+  }
+  document.write('<base href="' + url.href.replace(/"/g, "%22") + '">');
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>倉頡練習</title>
@@ -130,6 +144,13 @@
 
   .textbtn:hover { color: var(--ink); }
 
+  .textbtn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .textbtn:disabled:hover { color: var(--muted); }
+
   .pieces {
     display: flex;
     justify-content: center;
@@ -178,12 +199,30 @@
   }
 
   .byline {
-    margin: 0 0 8px;
+    margin: 0 0 4px;
     text-align: center;
     color: var(--faint);
     font-size: 13px;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.12em;
   }
+
+  .source, .skipped {
+    margin: 0 0 8px;
+    text-align: center;
+    color: var(--faint);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+  }
+
+  .source a {
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .source a:hover { text-decoration: underline; }
+
+  .skipped { min-height: 1.2em; }
 
   #passage {
     min-height: 148px;
@@ -215,6 +254,11 @@
   }
 
   .ch.pending { color: #8f8b80; }
+
+  .ch.skip {
+    color: #6a655c;
+    opacity: 0.55;
+  }
 
   .ch.fresh { color: var(--gold-2); }
 
@@ -305,6 +349,168 @@
   #lookup .hit { color: var(--gold-2); }
   #lookup .more { color: var(--faint); }
 
+  #decode-body {
+    display: flex;
+    justify-content: center;
+    min-height: 92px;
+  }
+
+  .decode-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px 22px;
+    width: min(100%, 720px);
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .decode-char {
+    min-width: 1.1em;
+    font-size: 46px;
+    line-height: 1;
+    text-align: center;
+    color: var(--gold-2);
+  }
+
+  .decode-note, .decode-done {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  .formula-wrap { text-align: center; }
+
+  .formula-cap {
+    margin-bottom: 6px;
+    color: var(--faint);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+
+  .formula {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .part {
+    width: 46px;
+    min-height: 58px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .part b {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .part i, .part small {
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .part small {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--faint);
+  }
+
+  .part.done b { color: var(--gold-2); }
+
+  .part.next {
+    border-color: #8a7040;
+    background: rgba(224, 177, 92, 0.08);
+  }
+
+  .part.wait { opacity: 0.45; }
+
+  .part.omit { opacity: 0.55; }
+
+  .part.blank b { visibility: hidden; }
+
+  .ids-fig {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ids-name {
+    color: var(--faint);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+
+  .ids {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 3px;
+    border: 1px solid var(--key-line);
+    border-radius: 8px;
+    background: #181b14;
+    line-height: 1.05;
+  }
+
+  .ids .ids {
+    border: none;
+    background: transparent;
+    padding: 1px;
+    font-size: 0.92em;
+  }
+
+  .ids.lr { flex-direction: row; }
+  .ids.tb { flex-direction: column; }
+
+  .ids.encl, .ids.over {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.7em;
+    min-height: 1.7em;
+  }
+
+  .ids.encl > .outer, .ids.over > * { grid-area: 1 / 1; }
+  .ids.encl > .outer { font-size: 1.45em; }
+  .ids.encl > .inner { font-size: 0.62em; }
+
+  .ids.tl, .ids.tr, .ids.bl {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+  }
+
+  .ids.tl > .k0 { grid-area: 1 / 1; }
+  .ids.tl > .k1 { grid-area: 2 / 2; }
+  .ids.tr > .k0 { grid-area: 1 / 2; }
+  .ids.tr > .k1 { grid-area: 2 / 1; }
+  .ids.bl > .k0 { grid-area: 2 / 1; }
+  .ids.bl > .k1 { grid-area: 1 / 2; }
+
+  .leaf {
+    padding: 0 2px;
+    font-size: 18px;
+  }
+
+  .leaf.hit { color: var(--gold-2); }
+
   .kb-label {
     margin: 22px 0 10px;
     text-align: center;
@@ -391,6 +597,9 @@
     .key .rad { font-size: 16px; }
     .key .lat { top: 3px; left: 4px; font-size: 9px; }
     .tile { width: 44px; height: 52px; }
+    .decode-char { font-size: 36px; }
+    .part { width: 40px; min-height: 50px; }
+    .part b { font-size: 20px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -409,6 +618,7 @@
         </div>
         <button type="button" id="hints" class="textbtn on" aria-pressed="true">提示</button>
         <button type="button" id="restart" class="textbtn">重來</button>
+        <button type="button" id="next" class="textbtn" disabled>下一篇</button>
       </div>
     </header>
 
@@ -421,8 +631,15 @@
 
     <div class="pieces" id="pieces"></div>
     <p class="byline" id="byline"></p>
+    <p class="source" id="source"></p>
+    <p class="skipped" id="skipped"></p>
     <article id="passage"></article>
     <p id="result"></p>
+
+    <section id="decode" aria-live="polite">
+      <p class="kb-label">解碼</p>
+      <div id="decode-body"></div>
+    </section>
 
     <div id="composer">
       <div id="tiles"></div>
@@ -435,6 +652,7 @@
     <footer id="foot"></footer>
   </div>
 
+<script src="ids.js"></script>
 <script>
 const RADICAL = {
   q: "手", w: "田", e: "水", r: "口", t: "廿", y: "卜", u: "山", i: "戈", o: "人", p: "心",
@@ -5312,6 +5530,8 @@ const state = {
   passage: 0,
   hints: true,
   flat: [],
+  lines: [],
+  skipped: [],
   index: 0,
   buffer: "",
   correct: 0,
@@ -5321,17 +5541,477 @@ const state = {
   ended: 0,
   history: [],
   lastLookup: null,
-  fresh: -1
+  fresh: -1,
+  notice: ""
 };
 
-let badToken = 0;
+const library = PASSAGES.map((piece) => ({
+  title: piece.title,
+  by: piece.by,
+  text: piece.text,
+  source: "builtin",
+  url: "",
+  license: ""
+}));
 
-function flatOf(index) {
-  return PASSAGES[index].text.replace(/\n/g, "");
+const EXTRA_POOLS = ["Category:李白", "Category:杜甫", "Category:王維", "Category:白居易", "Category:孟浩然"];
+const SORT_KEYS = Array.from("日月山水風雨春花秋夜江山天地人金木水火土王李杜白孟");
+
+const wiki = {
+  status: "idle",
+  curated: null,
+  curatedAt: 0,
+  poolAt: 0
+};
+
+const seen = new Set(PASSAGES.map((piece) => piece.title));
+let picked = false;
+let lastOnline = -1;
+let onlineCursor = -1;
+let busy = false;
+let pending = null;
+let fetchChain = Promise.resolve();
+let badToken = 0;
+let jsonpSeq = 0;
+
+const IDC_ARITY = {
+  "⿰": 2, "⿱": 2, "⿴": 2, "⿵": 2, "⿶": 2, "⿷": 2, "⿸": 2, "⿹": 2, "⿺": 2, "⿻": 2,
+  "⿲": 3, "⿳": 3
+};
+const IDC_LABEL = {
+  "⿰": "左右", "⿱": "上下", "⿲": "左中右", "⿳": "上中下",
+  "⿴": "全包", "⿵": "上三包", "⿶": "下三包", "⿷": "左三包",
+  "⿸": "左上包", "⿹": "右上包", "⿺": "左下包", "⿻": "重疊"
+};
+const IDC_CLASS = {
+  "⿰": "lr", "⿱": "tb", "⿲": "lr", "⿳": "tb",
+  "⿴": "encl", "⿵": "tb", "⿶": "tb", "⿷": "lr",
+  "⿸": "tl", "⿹": "tr", "⿺": "bl", "⿻": "over"
+};
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function rebuildFlat() {
-  state.flat = Array.from(flatOf(state.passage));
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = list[i];
+    list[i] = list[j];
+    list[j] = tmp;
+  }
+  return list;
+}
+
+function jsonp(url) {
+  return new Promise((resolve, reject) => {
+    const cb = "cjq" + (++jsonpSeq);
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("timeout"));
+    }, 12000);
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cb]; } catch (err) { window[cb] = undefined; }
+      script.remove();
+    }
+    window[cb] = (data) => {
+      cleanup();
+      resolve(data);
+    };
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("network"));
+    };
+    script.src = url + (url.indexOf("?") === -1 ? "?" : "&") + "callback=" + cb;
+    document.head.append(script);
+  });
+}
+
+function wikiUrl(params) {
+  const url = new URL("https://zh.wikisource.org/w/api.php");
+  const all = Object.assign({
+    action: "query",
+    format: "json",
+    formatversion: "2",
+    origin: "*",
+    maxlag: "5",
+    redirects: "1"
+  }, params);
+  Object.keys(all).forEach((key) => {
+    if (all[key] != null) url.searchParams.set(key, String(all[key]));
+  });
+  return url.toString();
+}
+
+/* fetch works when the page is served over http. Opening the file directly
+   often blocks that request, so a script-tag callback is the fallback.
+   MediaWiki documents origin=* for anonymous CORS and callback= for JSONP. */
+async function wikiTransport(url) {
+  try {
+    const response = await fetch(url, {
+      credentials: "omit",
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error("http " + response.status);
+    const data = await response.json();
+    document.documentElement.dataset.wikiTransport = "fetch";
+    return data;
+  } catch (err) {
+    const data = await jsonp(url);
+    document.documentElement.dataset.wikiTransport = "jsonp";
+    return data;
+  }
+}
+
+async function wikiQuery(params, attempt) {
+  const n = attempt || 0;
+  const data = await wikiTransport(wikiUrl(params));
+  if (data && data.error && data.error.code === "maxlag" && n < 2) {
+    await wait(1200 * (n + 1));
+    return wikiQuery(params, n + 1);
+  }
+  if (data && data.error) throw new Error(data.error.code || "api");
+  return data;
+}
+
+function fetchMore(want) {
+  const job = fetchChain.then(() => fetchMoreBody(want));
+  fetchChain = job.then(() => {}, () => {});
+  pending = job;
+  job.finally(() => {
+    if (pending === job) pending = null;
+  });
+  return job;
+}
+
+async function loadCurated() {
+  const titles = [];
+  let cont = "";
+  for (let i = 0; i < 4; i++) {
+    const params = {
+      list: "categorymembers",
+      cmtitle: "Category:唐诗三百首",
+      cmnamespace: "0",
+      cmtype: "page",
+      cmlimit: "50"
+    };
+    if (cont) params.cmcontinue = cont;
+    const data = await wikiQuery(params);
+    const members = (data.query && data.query.categorymembers) || [];
+    members.forEach((member) => {
+      const title = member.title || "";
+      if (!title || title === "唐詩三百首" || title.indexOf("/") !== -1) return;
+      titles.push(title);
+    });
+    cont = (data.continue && data.continue.cmcontinue) || "";
+    if (!cont) break;
+  }
+  return shuffle(titles);
+}
+
+async function nextTitles(count) {
+  if (!wiki.curated) wiki.curated = await loadCurated();
+  const titles = [];
+  let nextAt = wiki.curatedAt;
+  while (titles.length < count && nextAt < wiki.curated.length) {
+    const title = wiki.curated[nextAt++];
+    if (!seen.has(title)) titles.push(title);
+  }
+  const markCurated = nextAt;
+  let spins = 0;
+  while (titles.length < count && spins < 4) {
+    spins += 1;
+    const cat = EXTRA_POOLS[wiki.poolAt % EXTRA_POOLS.length];
+    wiki.poolAt += 1;
+    const start = SORT_KEYS[Math.floor(Math.random() * SORT_KEYS.length)];
+    let data;
+    try {
+      data = await wikiQuery({
+        list: "categorymembers",
+        cmtitle: cat,
+        cmnamespace: "0",
+        cmtype: "page",
+        cmlimit: "12",
+        cmstartsortkey: start
+      });
+    } catch (err) {
+      continue;
+    }
+    const members = (data.query && data.query.categorymembers) || [];
+    for (const member of members) {
+      if (titles.length >= count) break;
+      const title = member.title || "";
+      if (!title || seen.has(title) || title.indexOf("/") !== -1 || Array.from(title).length > 36) continue;
+      if (titles.indexOf(title) !== -1) continue;
+      titles.push(title);
+    }
+  }
+  return {
+    titles: titles.slice(0, count),
+    commit() { wiki.curatedAt = markCurated; }
+  };
+}
+
+function decodeEntities(text) {
+  return text
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&#(\d+);/g, (_, n) => {
+      const cp = Number(n);
+      return cp > 0 ? String.fromCodePoint(cp) : "";
+    });
+}
+
+function extractAuthor(wt) {
+  const match = wt.match(/\|\s*author\s*=\s*([^\n|]*)/);
+  if (!match) return "";
+  return match[1]
+    .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, "$1")
+    .replace(/\{\{[^{}]*\}\}/g, "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/'''?/g, "")
+    .trim();
+}
+
+function cleanPoemBlock(body) {
+  let text = decodeEntities(body);
+  text = text.replace(/<ref\b[^>]*>[\s\S]*?<\/ref>/gi, "");
+  text = text.replace(/<ref\b[^>]*\/?>/gi, "");
+  text = text.replace(/\{\{另\|([^|}]+)\|[^}]*\}\}/g, "$1");
+  text = text.replace(/\{\{[^{}]*\}\}/g, "");
+  text = text.replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, "$1");
+  text = text.replace(/<[^>]+>/g, "");
+  text = text.replace(/'''?/g, "");
+  const lines = [];
+  text.split(/\n/).forEach((raw) => {
+    if (raw.indexOf("{{") !== -1 || raw.indexOf("}}") !== -1) return;
+    const line = raw.replace(/[ \t\u3000\u00a0]+/g, "").trim();
+    if (line) lines.push(line);
+  });
+  return lines;
+}
+
+function extractPoem(wt) {
+  const blocks = [];
+  const re = /<poem\b[^>]*>([\s\S]*?)<\/poem>/gi;
+  let match;
+  while ((match = re.exec(wt))) blocks.push(cleanPoemBlock(match[1]));
+  if (!blocks.length) return [];
+  blocks.sort((a, b) => b.join("").length - a.join("").length);
+  return blocks[0];
+}
+
+function isHan(ch) {
+  const cp = ch.codePointAt(0);
+  return (cp >= 0x3400 && cp <= 0x9FFF) || (cp >= 0xF900 && cp <= 0xFAFF);
+}
+
+function classify(ch) {
+  if (PUNCT[ch]) return "type";
+  if (isHan(ch)) return byChar.has(ch) ? "type" : "skip";
+  return "skip";
+}
+
+function analyze(text) {
+  const lines = [];
+  const typable = [];
+  const skipped = [];
+  text.split("\n").forEach((line) => {
+    const row = [];
+    Array.from(line).forEach((ch) => {
+      const kind = classify(ch);
+      row.push({ ch, kind });
+      if (kind === "type") typable.push(ch);
+      else if (isHan(ch) && skipped.indexOf(ch) === -1) skipped.push(ch);
+    });
+    lines.push(row);
+  });
+  return { lines, typable, skipped };
+}
+
+function clipPoem(lines) {
+  const chosen = [];
+  let han = 0;
+  for (const raw of lines) {
+    if (chosen.length && han >= 56) break;
+    let chars = Array.from(raw);
+    if (chars.length > 42) chars = chars.slice(0, 42);
+    const line = chars.join("");
+    const n = chars.filter(isHan).length;
+    if (chosen.length && han + n > 84) break;
+    chosen.push(line);
+    han += n;
+  }
+  return chosen.join("\n");
+}
+
+function displayTitle(title, author) {
+  const match = String(title).match(/^(.*?)\s*[（(]([^）)]+)[）)]\s*$/);
+  if (!match) return title;
+  const inner = match[2].trim();
+  if (author && (inner === author || inner.indexOf(author) !== -1)) return match[1].trim();
+  return title;
+}
+
+function pieceFromWiki(page) {
+  const wt = (() => {
+    const rev = page && page.revisions && page.revisions[0];
+    const main = rev && rev.slots && rev.slots.main;
+    return (main && main.content) || "";
+  })();
+  if (!wt || wt.length > 80000) return null;
+  const lines = extractPoem(wt);
+  if (!lines.length) return null;
+  const text = clipPoem(lines);
+  const analyzed = analyze(text);
+  const typableHan = analyzed.typable.filter(isHan).length;
+  if (typableHan < 12) return null;
+  const author = extractAuthor(wt) || "維基文庫";
+  const title = displayTitle(page.title || "未題", author);
+  if (library.some((piece) => piece.text === text)) return null;
+  const url = page.fullurl || ("https://zh.wikisource.org/wiki/" + encodeURIComponent(String(page.title || "").replace(/ /g, "_")));
+  return {
+    title,
+    by: author,
+    text,
+    source: "wikisource",
+    url,
+    license: "CC BY-SA 4.0"
+  };
+}
+
+async function fetchMoreBody(want) {
+  const pieces = [];
+  let failure = null;
+  for (let attempt = 0; attempt < 3 && pieces.length < want; attempt++) {
+    const batch = await nextTitles(Math.max(want + 2, 5));
+    if (!batch.titles.length) break;
+    let data;
+    try {
+      data = await wikiQuery({
+        titles: batch.titles.join("|"),
+        prop: "revisions|info",
+        rvprop: "content",
+        rvslots: "main",
+        inprop: "url"
+      });
+    } catch (err) {
+      failure = err;
+      break;
+    }
+    batch.commit();
+    batch.titles.forEach((title) => seen.add(title));
+    const pages = (data.query && data.query.pages) || [];
+    pages.forEach((page) => {
+      if (pieces.length >= want || page.missing) return;
+      const piece = pieceFromWiki(page);
+      if (!piece) return;
+      pieces.push(piece);
+    });
+  }
+  if (!pieces.length && failure) throw failure;
+  return pieces;
+}
+
+function findNextOnline() {
+  for (let i = onlineCursor + 1; i < library.length; i++) {
+    if (library[i].source === "wikisource") return i;
+  }
+  return -1;
+}
+
+function prefetchAhead() {
+  if (pending || wiki.status === "error" || findNextOnline() >= 0) return;
+  fetchMore(3).then((pieces) => {
+    pieces.forEach((piece) => library.push(piece));
+  }).catch(() => {});
+}
+
+function showOnline(index) {
+  if (index > onlineCursor) onlineCursor = index;
+  if (state.passage !== index) setPassage(index, false);
+}
+
+async function bootOnline() {
+  wiki.status = "loading";
+  render();
+  try {
+    const pieces = await fetchMore(4);
+    if (!pieces.length) throw new Error("empty");
+    const start = library.length;
+    pieces.forEach((piece) => library.push(piece));
+    wiki.status = "ready";
+    const idle = !picked && !state.started && state.index === 0 && !state.buffer;
+    if (idle) showOnline(start);
+    else render();
+    prefetchAhead();
+  } catch (err) {
+    wiki.status = "error";
+    render();
+  }
+}
+
+function cycleBuiltin() {
+  const n = PASSAGES.length;
+  const cur = state.passage >= 0 && state.passage < n ? state.passage : -1;
+  const next = (cur + 1) % n;
+  if (next === state.passage) resetProgress();
+  else setPassage(next, false);
+}
+
+async function goNext() {
+  if (busy || !finished()) return;
+  busy = true;
+  try {
+    let idx = findNextOnline();
+    if (idx < 0 && pending) {
+      state.notice = "正在讀取下一篇…";
+      render();
+      await pending;
+      idx = findNextOnline();
+    }
+    if (idx < 0) {
+      state.notice = "正在讀取下一篇…";
+      render();
+      const pieces = await fetchMore(4);
+      pieces.forEach((piece) => library.push(piece));
+      if (pieces.length) wiki.status = "ready";
+      idx = findNextOnline();
+    }
+    state.notice = "";
+    if (idx >= 0) {
+      showOnline(idx);
+      prefetchAhead();
+      return;
+    }
+    if (!library.some((piece) => piece.source === "wikisource")) wiki.status = "error";
+    cycleBuiltin();
+  } catch (err) {
+    state.notice = "";
+    if (!library.some((piece) => piece.source === "wikisource")) wiki.status = "error";
+    cycleBuiltin();
+  } finally {
+    busy = false;
+  }
+}
+
+function openOnline() {
+  if (lastOnline >= 0 && state.passage !== lastOnline) {
+    setPassage(lastOnline, true);
+    return;
+  }
+  const idx = library.findIndex((piece) => piece.source === "wikisource");
+  if (idx >= 0 && idx !== state.passage) setPassage(idx, true);
+}
+
+function isHanTarget(event) {
+  const target = event.target;
+  if (!target || !target.closest) return false;
+  return Boolean(target.closest("button, a, input, textarea"));
 }
 
 function current() {
@@ -5349,6 +6029,25 @@ function expectedCodes(ch) {
 function lookup(code) {
   const map = state.mode === "sucheng" ? byQuick : byCode;
   return map.get(code) || [];
+}
+
+function activeFullCode(ch) {
+  const full = byChar.get(ch) || [];
+  if (!full.length) return "";
+  if (state.mode === "cangjie") {
+    const hit = full.filter((code) => code.startsWith(state.buffer));
+    return hit[0] || full[0];
+  }
+  const hit = full.filter((code) => suchengOf(code).startsWith(state.buffer));
+  return hit[0] || full[0];
+}
+
+function keyIndexes(code) {
+  if (!code) return [];
+  if (state.mode !== "sucheng" || code.length <= 2) {
+    return Array.from(code).map((_, index) => index);
+  }
+  return [0, code.length - 1];
 }
 
 function elapsedMs() {
@@ -5370,11 +6069,24 @@ function accValue() {
 }
 
 function finished() {
+  if (state.lines.length && !state.flat.length) return true;
   return state.flat.length > 0 && state.index >= state.flat.length;
 }
 
 function ensureClock() {
   if (!state.started) state.started = performance.now();
+}
+
+function releaseUntypable() {
+  if (state.buffer) return;
+  let guard = 0;
+  while (!finished() && guard++ < 40) {
+    const ch = current();
+    if (!ch || PUNCT[ch] || expectedCodes(ch).length) return;
+    state.index += 1;
+    state.committed += 1;
+    if (state.index >= state.flat.length) state.ended = state.ended || performance.now();
+  }
 }
 
 function paintStats() {
@@ -5399,6 +6111,8 @@ function paintStats() {
   score.dataset.lastChars = state.lastLookup ? state.lastLookup.chars.join("") : "";
   score.dataset.buffer = state.buffer;
   document.body.dataset.mode = state.mode;
+  document.body.dataset.source = library[state.passage] ? library[state.passage].source : "";
+  document.body.dataset.finished = finished() ? "1" : "0";
 }
 
 function paintChrome() {
@@ -5408,40 +6122,82 @@ function paintChrome() {
   document.getElementById("mode-sucheng").setAttribute("aria-selected", state.mode === "sucheng" ? "true" : "false");
   document.getElementById("hints").classList.toggle("on", state.hints);
   document.getElementById("hints").setAttribute("aria-pressed", state.hints ? "true" : "false");
-  const pieceButtons = document.querySelectorAll("#pieces button");
-  pieceButtons.forEach((btn, i) => btn.classList.toggle("on", i === state.passage));
-  const piece = PASSAGES[state.passage];
+  document.querySelectorAll("#pieces button").forEach((btn) => {
+    if (btn.id === "piece-online") {
+      btn.classList.toggle("on", library[state.passage].source === "wikisource");
+      return;
+    }
+    const index = Number(btn.id.replace("piece-", ""));
+    btn.classList.toggle("on", index === state.passage);
+  });
+  const piece = library[state.passage];
   document.getElementById("byline").textContent = piece.by + " · " + piece.title;
+  document.getElementById("next").disabled = !finished();
+  paintSource();
+}
+
+function paintSource() {
+  const el = document.getElementById("source");
+  const skip = document.getElementById("skipped");
+  el.replaceChildren();
+  const piece = library[state.passage];
+  if (piece.source === "wikisource") {
+    const page = document.createElement("a");
+    page.href = piece.url;
+    page.target = "_blank";
+    page.rel = "noreferrer noopener";
+    page.textContent = "維基文庫";
+    const license = document.createElement("a");
+    license.href = "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant";
+    license.target = "_blank";
+    license.rel = "noreferrer noopener";
+    license.textContent = "CC BY-SA 4.0";
+    el.append(page, document.createTextNode(" · " + piece.title + " · "), license);
+  } else if (wiki.status === "loading") {
+    el.textContent = "正在讀取維基文庫…";
+  } else if (wiki.status === "error" && !library.some((item) => item.source === "wikisource")) {
+    el.textContent = "線上文章載入不到，使用內建短文。";
+  } else {
+    el.textContent = "內建短文";
+  }
+  skip.textContent = state.skipped.length ? "碼表未收，練習時略過：" + state.skipped.join("") : "";
 }
 
 function paintPassage() {
   const root = document.getElementById("passage");
   root.replaceChildren();
-  const lines = PASSAGES[state.passage].text.split("\n");
-  let i = 0;
-  for (const line of lines) {
+  let n = 0;
+  state.lines.forEach((line) => {
     const p = document.createElement("p");
     p.className = "line";
-    for (const ch of Array.from(line)) {
+    line.forEach((tok) => {
       const span = document.createElement("span");
       span.className = "ch";
-      span.textContent = ch;
-      span.dataset.ch = ch;
-      let name = "pending";
-      if (i < state.index) name = "done";
-      else if (i === state.index && !finished()) name = "current";
-      span.dataset.state = name;
-      span.classList.add(name);
-      if (i === state.fresh) span.classList.add("fresh");
+      span.textContent = tok.ch;
+      span.dataset.ch = tok.ch;
+      if (tok.kind === "skip") {
+        span.classList.add("skip");
+        span.dataset.state = "skip";
+        span.title = isHan(tok.ch) ? "碼表未收，略過" : "略過";
+      } else {
+        let name = "pending";
+        if (n < state.index) name = "done";
+        else if (n === state.index && !finished()) name = "current";
+        span.dataset.state = name;
+        span.classList.add(name);
+        if (n === state.fresh) span.classList.add("fresh");
+        n += 1;
+      }
       p.append(span);
-      i += 1;
-    }
+    });
     root.append(p);
-  }
+  });
   const result = document.getElementById("result");
-  if (finished()) {
+  if (state.notice) {
+    result.textContent = state.notice;
+  } else if (finished()) {
     const ms = elapsedMs();
-    result.textContent = "這篇打完了 · " + state.flat.length + " 字 · " + (ms / 1000).toFixed(1) + " 秒";
+    result.textContent = "這篇打完了 · " + state.flat.length + " 字 · " + (ms / 1000).toFixed(1) + " 秒 · 空白鍵或 Enter 換下一篇";
   } else {
     result.textContent = "";
   }
@@ -5528,6 +6284,151 @@ function paintLookup() {
   }
 }
 
+function formulaParts(ch) {
+  const code = activeFullCode(ch);
+  if (!code) return [];
+  const keys = keyIndexes(code);
+  const typed = state.buffer.length;
+  return Array.from(code).map((letter, index) => {
+    const keyAt = keys.indexOf(index);
+    let phase = "omit";
+    if (keyAt !== -1) {
+      if (keyAt < typed) phase = "done";
+      else if (keyAt === typed) phase = "next";
+      else phase = "wait";
+    }
+    return {
+      letter,
+      radical: RADICAL[letter] || letter,
+      phase
+    };
+  });
+}
+
+function parseIds(text) {
+  const cps = Array.from(text || "");
+  let i = 0;
+  function read() {
+    if (i >= cps.length) return null;
+    const ch = cps[i++];
+    const n = IDC_ARITY[ch];
+    if (!n) return { leaf: ch };
+    const kids = [];
+    for (let k = 0; k < n; k++) {
+      const kid = read();
+      if (!kid) return null;
+      kids.push(kid);
+    }
+    return { op: ch, kids };
+  }
+  const node = read();
+  if (!node || i !== cps.length) return null;
+  return node;
+}
+
+function paintIdsNode(node, cursor) {
+  if (node.leaf) {
+    const el = document.createElement("span");
+    el.className = "leaf";
+    el.textContent = node.leaf;
+    if (cursor.list[cursor.i] === node.leaf) {
+      el.classList.add("hit");
+      cursor.i += 1;
+    }
+    return el;
+  }
+  const el = document.createElement("span");
+  el.className = "ids " + (IDC_CLASS[node.op] || "lr");
+  node.kids.forEach((kid, index) => {
+    const child = paintIdsNode(kid, cursor);
+    child.classList.add("k" + index);
+    if (node.op === "⿴" || node.op === "⿻") child.classList.add(index === 0 ? "outer" : "inner");
+    el.append(child);
+  });
+  return el;
+}
+
+function paintDecode() {
+  const root = document.getElementById("decode-body");
+  root.replaceChildren();
+  if (state.notice) return;
+  if (finished()) {
+    const note = document.createElement("p");
+    note.className = "decode-done";
+    note.textContent = "這篇打完了。按空白鍵或 Enter 換下一篇。";
+    root.append(note);
+    return;
+  }
+  const ch = current();
+  if (!ch) return;
+  const row = document.createElement("div");
+  row.className = "decode-row";
+  const glyph = document.createElement("div");
+  glyph.className = "decode-char";
+  glyph.textContent = ch;
+  row.append(glyph);
+  if (PUNCT[ch]) {
+    const note = document.createElement("p");
+    note.className = "decode-note";
+    note.textContent = "標點，直接按 " + ch;
+    row.append(note);
+    root.append(row);
+    return;
+  }
+  const parts = formulaParts(ch);
+  if (state.hints && window.IDS && window.IDS[ch]) {
+    const tree = parseIds(window.IDS[ch]);
+    if (tree && tree.op) {
+      const fig = document.createElement("div");
+      fig.className = "ids-fig";
+      const name = document.createElement("div");
+      name.className = "ids-name";
+      name.textContent = (IDC_LABEL[tree.op] || "結構") + "結構";
+      const cursor = {
+        i: 0,
+        list: parts.filter((part) => part.phase === "done").map((part) => part.radical)
+      };
+      fig.append(name, paintIdsNode(tree, cursor));
+      row.append(fig);
+    }
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "formula-wrap";
+  const cap = document.createElement("div");
+  cap.className = "formula-cap";
+  cap.textContent = state.mode === "sucheng" ? "速成 · 首尾" : "倉頡拆碼";
+  const formula = document.createElement("div");
+  formula.className = "formula";
+  const visible = state.hints ? parts : parts.filter((part) => part.phase === "done");
+  if (!visible.length) {
+    const note = document.createElement("p");
+    note.className = "decode-note";
+    note.textContent = state.hints ? "這個字沒有拆碼" : "已打的字根會出現在這裡";
+    wrap.append(cap, note);
+  } else {
+    visible.forEach((part) => {
+      const el = document.createElement("span");
+      el.className = "part " + part.phase;
+      el.dataset.phase = part.phase;
+      el.dataset.letter = part.letter;
+      const rad = document.createElement("b");
+      rad.textContent = part.radical;
+      const lat = document.createElement("i");
+      lat.textContent = part.letter.toUpperCase();
+      el.append(rad, lat);
+      if (part.phase === "omit") {
+        const tag = document.createElement("small");
+        tag.textContent = "不打";
+        el.append(tag);
+      }
+      formula.append(el);
+    });
+    wrap.append(cap, formula);
+  }
+  row.append(wrap);
+  root.append(row);
+}
+
 function nextLetter() {
   const rest = remainder();
   return rest ? rest[0] : "";
@@ -5541,9 +6442,11 @@ function paintKeys() {
 }
 
 function render() {
+  releaseUntypable();
   paintStats();
   paintChrome();
   paintPassage();
+  paintDecode();
   paintComposer();
   paintKeys();
 }
@@ -5580,6 +6483,11 @@ function onLetter(letter) {
   if (!ch) return;
   ensureClock();
   state.fresh = -1;
+  if (!PUNCT[ch] && !expectedCodes(ch).length) {
+    commit(ch, "", [ch], 0, false);
+    render();
+    return;
+  }
   if (PUNCT[ch]) {
     state.wrong += 1;
     flashBad(letter);
@@ -5660,6 +6568,7 @@ function resetProgress() {
   state.history = [];
   state.lastLookup = null;
   state.fresh = -1;
+  state.notice = "";
   document.getElementById("passage").classList.remove("bad");
   document.querySelectorAll(".key.bad").forEach((el) => el.classList.remove("bad"));
   render();
@@ -5671,9 +6580,21 @@ function setMode(mode) {
   resetProgress();
 }
 
-function setPassage(index) {
-  if (state.passage === index) return;
+function rebuildFlat() {
+  const analyzed = analyze(library[state.passage].text);
+  state.lines = analyzed.lines;
+  state.flat = analyzed.typable;
+  state.skipped = analyzed.skipped;
+}
+
+function setPassage(index, fromUser) {
+  if (fromUser) picked = true;
+  if (index === state.passage || index < 0 || index >= library.length) return;
   state.passage = index;
+  if (library[index].source === "wikisource") {
+    lastOnline = index;
+    if (index > onlineCursor) onlineCursor = index;
+  }
   rebuildFlat();
   resetProgress();
 }
@@ -5715,15 +6636,33 @@ function buildPieces() {
     btn.type = "button";
     btn.id = "piece-" + index;
     btn.textContent = piece.title;
-    btn.addEventListener("click", () => setPassage(index));
+    btn.addEventListener("click", () => setPassage(index, true));
     root.append(btn);
   });
+  const online = document.createElement("button");
+  online.type = "button";
+  online.id = "piece-online";
+  online.textContent = "線上";
+  online.addEventListener("click", openOnline);
+  root.append(online);
 }
 
 function onKeyDown(event) {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.repeat || event.isComposing) return;
   const code = event.code || "";
+  const isSpace = code === "Space" || event.key === " ";
+  const isEnter = code === "Enter" || code === "NumpadEnter";
+  if (isSpace || isEnter) {
+    if (finished()) {
+      event.preventDefault();
+      event.stopPropagation();
+      goNext();
+      return;
+    }
+    if (isSpace && !isHanTarget(event)) event.preventDefault();
+    return;
+  }
   if (code === "Escape") {
     event.preventDefault();
     resetProgress();
@@ -5769,6 +6708,9 @@ function init() {
     render();
   });
   document.getElementById("restart").addEventListener("click", resetProgress);
+  document.getElementById("next").addEventListener("click", () => {
+    if (finished()) goNext();
+  });
   window.addEventListener("keydown", onKeyDown, true);
   window.addEventListener("keyup", onKeyUp, true);
   setInterval(() => {
@@ -5782,11 +6724,12 @@ function init() {
     }
   }
   document.getElementById("foot").textContent =
-    "內建常用字碼表 " + byChar.size + " 字 · 倉頡五代正碼 · 按 Esc 重來";
+    "內建常用字碼表 " + byChar.size + " 字 · 倉頡五代正碼 · 線上短文來自維基文庫 · 解碼結構來自 CHISE IDS · 按 Esc 重來";
   if (missing.length) {
     document.getElementById("foot").textContent += " · 缺碼：" + missing.join("");
   }
   render();
+  bootOnline();
 }
 
 init();
